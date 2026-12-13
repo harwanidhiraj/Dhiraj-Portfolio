@@ -9,10 +9,10 @@ interface FloatingInputProps {
 }
 
 const inputClasses =
-  "peer w-full bg-transparent border-2 border-foreground/10 px-4 py-4 text-foreground focus:outline-none focus:border-black transition-colors";
+  "peer w-full bg-transparent border-2 border-foreground/15 px-4 py-4 text-foreground focus:outline-none focus:border-black dark:focus:border-white transition-colors";
 
 const labelClasses =
-  "absolute left-4 top-4 text-foreground/40 text-sm uppercase tracking-widest transition-all duration-300 pointer-events-none peer-focus:-translate-y-7 peer-focus:text-xs peer-focus:text-black peer-focus:bg-background peer-focus:px-2 peer-[:not(:placeholder-shown)]:-translate-y-7 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:text-black peer-[:not(:placeholder-shown)]:bg-background peer-[:not(:placeholder-shown)]:px-2";
+  "absolute left-4 top-4 text-foreground/45 text-sm uppercase tracking-widest transition-all duration-300 pointer-events-none peer-focus:-translate-y-7 peer-focus:text-xs peer-focus:text-black dark:peer-focus:text-white peer-focus:bg-background peer-focus:px-2 peer-[:not(:placeholder-shown)]:-translate-y-7 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:text-black dark:peer-[:not(:placeholder-shown)]:text-white peer-[:not(:placeholder-shown)]:bg-background peer-[:not(:placeholder-shown)]:px-2";
 
 const FloatingInput = ({
   label,

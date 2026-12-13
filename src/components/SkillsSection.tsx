@@ -15,12 +15,12 @@ const SkillsSection = () => (
             animationFillMode: "forwards",
           }}
         >
-          <div className="flex flex-col h-full border-t-2 border-t-black/30 pt-4 hover:border-t-black transition-colors duration-300 bg-white/30 p-4 rounded-none">
+          <div className="flex flex-col h-full border-t-2 border-t-black/30 dark:border-t-white/30 pt-4 hover:border-t-black dark:hover:border-t-white transition-colors duration-300 bg-white/30 dark:bg-zinc-900/50 p-4 rounded-none">
             <div className="flex items-baseline justify-between mb-4">
-              <h3 className="text-xs font-mono font-bold uppercase tracking-[0.15em] text-black/60 group-hover:text-black transition-colors duration-300">
+              <h3 className="text-xs font-mono font-bold uppercase tracking-[0.15em] text-black/60 dark:text-white/65 group-hover:text-black dark:group-hover:text-white transition-colors duration-300">
                 {category.title}
               </h3>
-              <span className="text-[10px] font-mono font-bold text-black/30 group-hover:text-black/60 transition-colors duration-300">
+              <span className="text-[10px] font-mono font-bold text-black/30 dark:text-white/35 group-hover:text-black/60 dark:group-hover:text-white/70 transition-colors duration-300">
                 {String(category.skills.length).padStart(2, "0")}
               </span>
             </div>

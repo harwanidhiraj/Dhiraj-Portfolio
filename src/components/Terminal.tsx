@@ -5,7 +5,14 @@ import {
   Maximize2,
   Minimize2,
 } from "lucide-react";
-import { PROJECTS, PERSONAL_INFO } from "@/constants";
+import {
+  PROJECTS,
+  PERSONAL_INFO,
+  SOCIAL_LINKS,
+  EXPERIENCES,
+  EDUCATION,
+  FREELANCE_SERVICES,
+} from "@/constants";
 
 interface CommandOutput {
   id: number;
@@ -13,10 +20,26 @@ interface CommandOutput {
   content: React.ReactNode;
 }
 
+const TERMINAL_COMMANDS = [
+  "help",
+  "about",
+  "services",
+  "experience",
+  "education",
+  "skills",
+  "projects",
+  "contact",
+  "resume",
+  "clear",
+  "exit",
+] as const;
+
 const Terminal = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isMaximized, setIsMaximized] = useState(false);
   const [input, setInput] = useState("");
+  const [commandHistory, setCommandHistory] = useState<string[]>([]);
+  const [historyIndex, setHistoryIndex] = useState<number>(-1);
   const [history, setHistory] = useState<CommandOutput[]>([
     {
       id: 0,
@@ -25,9 +48,9 @@ const Terminal = () => {
         <div className="mb-2">
           <p>Welcome to {PERSONAL_INFO.name}'s Portfolio Terminal v1.0.0</p>
           <p>
-            I am a conversational AI. Type{" "}
-            <span className="text-green-400">help</span> for commands, or just
-            chat with me!
+            Type <span className="text-green-400">help</span> for commands, use{" "}
+            <span className="text-green-400">Tab</span> to autocomplete, or{" "}
+            <span className="text-green-400">↑/↓</span> for history.
           </p>
         </div>
       ),
@@ -65,15 +88,23 @@ const Terminal = () => {
     switch (cmd) {
       case "help":
         return (
-          <div className="grid grid-cols-[80px_1fr] sm:grid-cols-[100px_1fr] gap-1.5 sm:gap-2 text-xs sm:text-sm">
+          <div className="grid grid-cols-[95px_1fr] sm:grid-cols-[115px_1fr] gap-1.5 sm:gap-2 text-xs sm:text-sm">
             <span className="text-green-400">about</span>{" "}
             <span>Learn about me</span>
+            <span className="text-green-400">services</span>{" "}
+            <span>Freelance services offered</span>
+            <span className="text-green-400">experience</span>{" "}
+            <span>Work history & roles</span>
+            <span className="text-green-400">education</span>{" "}
+            <span>Academic background</span>
             <span className="text-green-400">skills</span>{" "}
             <span>View technical skills</span>
             <span className="text-green-400">projects</span>{" "}
             <span>List recent projects</span>
             <span className="text-green-400">contact</span>{" "}
-            <span>How to reach me</span>
+            <span>How to reach or hire me</span>
+            <span className="text-green-400">resume</span>{" "}
+            <span>Download Resume PDF</span>
             <span className="text-green-400">clear</span>{" "}
             <span>Clear the terminal</span>
             <span className="text-green-400">exit</span>{" "}
@@ -81,7 +112,49 @@ const Terminal = () => {
           </div>
         );
       case "about":
-        return `I'm ${PERSONAL_INFO.name}, a Full Stack Developer with 4+ years experience specializing in MERN Stack (React.js, Next.js, Node.js, Express.js, Nest.js, MongoDB, PostgreSQL), Shopify ecosystem (Themes, Functions, Checkout Extensibility) and Laravel.`;
+        return `I'm ${PERSONAL_INFO.name}, a ${PERSONAL_INFO.title} (${PERSONAL_INFO.location} · ${PERSONAL_INFO.timezone}) with 4+ years experience specializing in MERN Stack (React.js, Next.js, Node.js, Express.js, Nest.js, MongoDB, PostgreSQL), Shopify ecosystem (Themes, Functions, Checkout Extensibility), and Laravel.`;
+      case "services":
+        return (
+          <div className="flex flex-col gap-1.5">
+            {FREELANCE_SERVICES.map((service, i) => (
+              <a
+                key={service.title}
+                href="#services"
+                onClick={() => setIsOpen(false)}
+                className="text-blue-400 hover:underline"
+              >
+                {i + 1}. {service.title}
+              </a>
+            ))}
+          </div>
+        );
+      case "experience":
+        return (
+          <div className="flex flex-col gap-2">
+            {EXPERIENCES.map((exp) => (
+              <div key={exp.company + exp.role}>
+                <p className="text-green-400 font-semibold">
+                  {exp.role} @ {exp.company} ({exp.period})
+                </p>
+                <p className="text-white/70 text-xs">{exp.bullets[0]}</p>
+              </div>
+            ))}
+          </div>
+        );
+      case "education":
+        return (
+          <div className="flex flex-col gap-1">
+            {EDUCATION.map((edu) => (
+              <div key={edu.degree}>
+                <p className="text-green-400 font-semibold">{edu.degree}</p>
+                <p className="text-white/70 text-xs">
+                  {edu.school} · {edu.year}
+                  {edu.cgpa ? ` · CGPA: ${edu.cgpa}` : ""}
+                </p>
+              </div>
+            ))}
+          </div>
+        );
       case "skills":
         return (
           <div>
@@ -100,16 +173,38 @@ const Terminal = () => {
               <a
                 key={project.title}
                 href="#projects"
+                onClick={() => setIsOpen(false)}
                 className="text-blue-400 hover:underline"
               >
                 {i + 1}. {project.title}
+                {project.category ? ` [${project.category}]` : ""}
               </a>
             ))}
           </div>
         );
-      case "contact":
+      case "resume":
+        return (
+          <p>
+            Resume PDF:{" "}
+            <a
+              href={PERSONAL_INFO.resumeUrl}
+              download={PERSONAL_INFO.resumeFileName}
+              className="text-blue-400 hover:underline"
+            >
+              Download {PERSONAL_INFO.resumeFileName}
+            </a>
+          </p>
+        );
+      case "contact": {
+        const linkedInUrl =
+          SOCIAL_LINKS.find((l) => l.label === "LinkedIn")?.href ?? "";
+        const githubUrl =
+          SOCIAL_LINKS.find((l) => l.label === "GitHub")?.href ?? "";
         return (
           <div>
+            <p className="text-white/70 mb-1">
+              {PERSONAL_INFO.availability} · {PERSONAL_INFO.timezone}
+            </p>
             <p>
               Email:{" "}
               <a
@@ -120,36 +215,61 @@ const Terminal = () => {
               </a>
             </p>
             <p>
-              LinkedIn:{" "}
+              Phone:{" "}
               <a
-                href="https://www.linkedin.com/in/harwani-dhiraj-395a88214/"
-                target="_blank"
-                rel="noopener noreferrer"
+                href={`tel:${PERSONAL_INFO.phone}`}
                 className="text-blue-400 hover:underline"
               >
-                linkedin.com/in/harwani-dhiraj-395a88214/
+                {PERSONAL_INFO.phone}
               </a>
             </p>
+            {linkedInUrl && (
+              <p>
+                LinkedIn:{" "}
+                <a
+                  href={linkedInUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-400 hover:underline"
+                >
+                  {linkedInUrl.replace("https://", "")}
+                </a>
+              </p>
+            )}
+            {githubUrl && (
+              <p>
+                GitHub:{" "}
+                <a
+                  href={githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-400 hover:underline"
+                >
+                  {githubUrl.replace("https://", "")}
+                </a>
+              </p>
+            )}
             <p>
-              GitHub:{" "}
+              Fiverr:{" "}
               <a
-                href="https://github.com/harwanidhiraj"
+                href={PERSONAL_INFO.fiverrUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-blue-400 hover:underline"
               >
-                github.com/harwanidhiraj
+                {PERSONAL_INFO.fiverrUrl.replace("https://www.", "")}
               </a>
             </p>
           </div>
         );
+      }
       default:
         return null;
     }
   };
 
-  const processQuery = (input: string): React.ReactNode | null => {
-    const lower = input.toLowerCase();
+  const processQuery = (inputText: string): React.ReactNode | null => {
+    const lower = inputText.toLowerCase();
 
     if (lower.match(/^(hi|hello|hey|greetings)/)) {
       return `Hello! I'm ${PERSONAL_INFO.name}'s virtual assistant. How can I help you today?`;
@@ -159,15 +279,31 @@ const Terminal = () => {
       return getCommandResponse("about");
     }
 
+    if (lower.match(/(service|freelance|build|shopify store)/)) {
+      return getCommandResponse("services");
+    }
+
+    if (lower.match(/(experience|work|job|company|career)/)) {
+      return getCommandResponse("experience");
+    }
+
+    if (lower.match(/(education|degree|college|university|gtu)/)) {
+      return getCommandResponse("education");
+    }
+
+    if (lower.match(/(resume|cv|pdf)/)) {
+      return getCommandResponse("resume");
+    }
+
     if (lower.match(/(skill|stack|tech|language|framework)/)) {
       return getCommandResponse("skills");
     }
 
-    if (lower.match(/(project|work|app|site|portfolio)/)) {
+    if (lower.match(/(project|app|site|portfolio)/)) {
       return getCommandResponse("projects");
     }
 
-    if (lower.match(/(contact|email|reach|hire|github|linkedin)/)) {
+    if (lower.match(/(contact|email|reach|hire|github|linkedin|fiverr|phone)/)) {
       return getCommandResponse("contact");
     }
 
@@ -177,6 +313,9 @@ const Terminal = () => {
   const handleCommand = (cmd: string) => {
     const trimmedCmd = cmd.trim();
     if (!trimmedCmd) return;
+
+    setCommandHistory((prev) => [...prev, trimmedCmd]);
+    setHistoryIndex(-1);
 
     const newHistory: CommandOutput[] = [
       ...history,
@@ -220,6 +359,38 @@ const Terminal = () => {
     setHistory(newHistory);
   };
 
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowUp") {
+      if (commandHistory.length === 0) return;
+      e.preventDefault();
+      const nextIndex =
+        historyIndex === -1
+          ? commandHistory.length - 1
+          : Math.max(0, historyIndex - 1);
+      setHistoryIndex(nextIndex);
+      setInput(commandHistory[nextIndex]);
+    } else if (e.key === "ArrowDown") {
+      if (historyIndex === -1) return;
+      e.preventDefault();
+      if (historyIndex >= commandHistory.length - 1) {
+        setHistoryIndex(-1);
+        setInput("");
+      } else {
+        const nextIndex = historyIndex + 1;
+        setHistoryIndex(nextIndex);
+        setInput(commandHistory[nextIndex]);
+      }
+    } else if (e.key === "Tab") {
+      const prefix = input.trim().toLowerCase();
+      if (!prefix) return;
+      const matches = TERMINAL_COMMANDS.filter((c) => c.startsWith(prefix));
+      if (matches.length === 1) {
+        e.preventDefault();
+        setInput(matches[0]);
+      }
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim()) return;
@@ -230,12 +401,12 @@ const Terminal = () => {
   if (!isOpen) {
     return (
       <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 group">
-        <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-2 py-1 bg-black text-white text-[10px] rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none hidden sm:block">
+        <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-2 py-1 bg-black dark:bg-white text-white dark:text-black text-[10px] rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none hidden sm:block">
           Ctrl + K
         </div>
         <button
           onClick={() => setIsOpen(true)}
-          className="p-2.5 sm:p-3 bg-white border border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:bg-black hover:text-white transition-all duration-300"
+          className="p-2.5 sm:p-3 bg-white dark:bg-zinc-900 border border-black dark:border-white/80 text-black dark:text-white shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,0.6)] hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all duration-300"
           aria-label="Open Terminal"
         >
           <TerminalIcon className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -274,12 +445,14 @@ const Terminal = () => {
             <button
               onClick={() => setIsMaximized(!isMaximized)}
               className="hover:text-white"
+              aria-label={isMaximized ? "Restore terminal size" : "Maximize terminal"}
             >
               {isMaximized ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
             </button>
             <button
               onClick={() => setIsOpen(false)}
               className="hover:text-white"
+              aria-label="Close terminal"
             >
               <X size={14} />
             </button>
@@ -304,7 +477,9 @@ const Terminal = () => {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleInputKeyDown}
               className="flex-1 min-w-0 bg-transparent border-none outline-none text-white focus:ring-0 p-0 text-xs sm:text-sm"
+              aria-label="Terminal command input"
               autoFocus
               spellCheck={false}
               autoComplete="off"

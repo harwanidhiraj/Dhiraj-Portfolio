@@ -35,7 +35,7 @@ const SectionBlock = ({ id, title, children }: SectionBlockProps) => {
       <div className="relative mb-8 sm:mb-12">
         <h2 className="section-title">{title}.</h2>
         <div
-          className={`h-[3px] bg-black mt-4 transition-all duration-700 ease-out ${
+          className={`h-[3px] bg-black dark:bg-white mt-4 transition-all duration-700 ease-out ${
             visible ? "w-12" : "w-0"
           }`}
           style={{ transitionDelay: "300ms" }}

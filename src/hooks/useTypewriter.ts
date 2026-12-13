@@ -33,12 +33,13 @@ const useTypewriter = ({
   useEffect(() => {
     const currentString = strings[stringIndex];
     const speed = isDeleting ? deleteSpeed : typeSpeed;
+    let pauseTimeout: ReturnType<typeof setTimeout> | undefined;
 
     const timeout = setTimeout(() => {
       if (!isDeleting) {
         setDisplayText(currentString.slice(0, displayText.length + 1));
         if (displayText.length === currentString.length) {
-          setTimeout(() => setIsDeleting(true), pauseDuration);
+          pauseTimeout = setTimeout(() => setIsDeleting(true), pauseDuration);
         }
       } else {
         setDisplayText(currentString.slice(0, displayText.length - 1));
@@ -49,7 +50,10 @@ const useTypewriter = ({
       }
     }, speed);
 
-    return () => clearTimeout(timeout);
+    return () => {
+      clearTimeout(timeout);
+      if (pauseTimeout) clearTimeout(pauseTimeout);
+    };
   }, [displayText, isDeleting, stringIndex, strings, typeSpeed, deleteSpeed, pauseDuration]);
 
   return { displayText, cursorVisible };
