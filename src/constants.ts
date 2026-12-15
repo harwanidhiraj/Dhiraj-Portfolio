@@ -276,6 +276,31 @@ export interface Project {
 
 export const PROJECTS: Project[] = [
   {
+    title: "DineOra",
+    subtitle: "Multi-Tenant QR Menu & Restaurant Ordering SaaS",
+    category: "Full Stack",
+    isNew: true,
+    bullets: [
+      "Built a multi-tenant restaurant SaaS platform with tenant-isolated workspaces, role-based access (Owner, Manager, Kitchen Staff, Super Admin), and dynamic plan quotas.",
+      "Implemented table-bound QR digital menus, customizable dish modifiers, persistent cart, server-verified checkout pricing, and live order tracking.",
+      "Engineered a live Kanban kitchen order board with printable tickets, branded QR table card generator, Cloudinary signed uploads, and revenue analytics.",
+      "Secured with Auth.js v5 JWT session versioning, HMAC-SHA256 Email OTP verification/recovery via Nodemailer, sliding-window rate limiting, and strict tenant guards.",
+    ],
+    tags: [
+      "Next.js",
+      "TypeScript",
+      "React",
+      "Tailwind CSS",
+      "MongoDB",
+      "Mongoose",
+      "Auth.js",
+      "Cloudinary",
+      "Nodemailer",
+      "Zod",
+    ],
+    liveUrl: "https://dineora-hospitalityos.vercel.app/"
+  },
+  {
     title: "RuleForge",
     subtitle: "Shopify Rules & Checkout Customization App",
     category: "Shopify",
